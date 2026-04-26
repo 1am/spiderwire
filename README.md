@@ -6,6 +6,13 @@ OEM GSS hub is a Modbus RTU master over a proprietary RJ12 wire layout;
 SpiderWire replaces that hub so you can drive the bus from any host —
 locally, no cloud account.
 
+> **Unofficial and experimental.** This is an independent project with no
+> affiliation, endorsement, or relationship with SpiderFarmer. It works
+> on my hardware, but the GSS ecosystem ships in many hardware and
+> firmware revisions — yours may behave differently or not work at all.
+> Expect rough edges and verify behavior on your own bus before relying
+> on it.
+
 Two surfaces, one library:
 
 | Surface | Role | What ships with it |
