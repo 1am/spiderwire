@@ -18,14 +18,14 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
 
 import serial
 
 from .protocol import (
     ModbusError,
+    ModbusTimeoutError,
     ReadResponse,
-    TimeoutError,
     WriteMultipleResponse,
     WriteResponse,
     build_read_holding,
@@ -103,7 +103,7 @@ class RS485Transport:
         """
         data = self._ser.read(n)
         if len(data) < n:
-            raise TimeoutError(f"Got {len(data)}/{n} bytes before timeout")
+            raise ModbusTimeoutError(f"Got {len(data)}/{n} bytes before timeout")
         return bytes(data)
 
     def _send(self, tx: bytes) -> None:
@@ -115,13 +115,13 @@ class RS485Transport:
 
         We short-circuit if the port has been closed under us — that
         happens during HA reload, when `close()` lands between two
-        `_poll_with_gap` iterations. Returning a clean `TimeoutError`
-        (caught one level up by `poll_device`) keeps the tail of that
-        in-flight tick from spamming SerialException tracebacks for
-        every remaining scan-tier address.
+        `_poll_with_gap` iterations. Returning a clean
+        `ModbusTimeoutError` (caught one level up by `poll_device`)
+        keeps the tail of that in-flight tick from spamming
+        SerialException tracebacks for every remaining scan-tier address.
         """
         if not self._ser.is_open:
-            raise TimeoutError("Serial port is closed")
+            raise ModbusTimeoutError("Serial port is closed")
         log.debug("TX [%d]: %s", len(tx), tx.hex(" "))
         self._ser.reset_input_buffer()
         self._ser.write(tx)
@@ -215,7 +215,7 @@ class RS485Transport:
                 if self._echo:
                     try:
                         self._recv_exact(len(req))
-                    except TimeoutError:
+                    except ModbusTimeoutError:
                         pass
                 time.sleep(INTER_FRAME_GAP * 4)
                 return WriteMultipleResponse(

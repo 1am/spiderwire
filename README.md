@@ -1,5 +1,10 @@
 # SpiderWire
 
+[![PyPI](https://img.shields.io/pypi/v/spiderwire.svg)](https://pypi.org/project/spiderwire/)
+[![Python](https://img.shields.io/pypi/pyversions/spiderwire.svg)](https://pypi.org/project/spiderwire/)
+[![License: GPL v3+](https://img.shields.io/badge/license-GPLv3%2B-blue.svg)](LICENSE)
+[![CI](https://github.com/1am/spiderwire/actions/workflows/ci.yml/badge.svg)](https://github.com/1am/spiderwire/actions/workflows/ci.yml)
+
 Open Modbus RTU library and `gss-ctrl` CLI for the **SpiderFarmer GSS**
 peripheral bus (inline fans, CO₂ sensor, sensor hub, light driver). The
 OEM GSS hub is a Modbus RTU master over a proprietary RJ12 wire layout;
@@ -20,19 +25,29 @@ Two surfaces, one library:
 | `spiderwire` Python package | Transport, register map, tiered bus master | `bus.py`, `protocol.py`, `registers.py`, `transport.py` |
 | `gss-ctrl` CLI | Test / ops / manual control over USB-RS485 | `gss-ctrl scan / poll / read / write / fan / blower / light` |
 
-Companion repo: **[`spiderfarmer-ha`](https://github.com/1am/spiderfarmer-ha)** — a
-Home Assistant integration that pulls SpiderWire in as a git submodule
-and exposes the bus as HA entities.
+A companion Home Assistant integration is planned — it will depend on
+the published `spiderwire` wheel and expose the bus as HA entities.
 
 - [PCB preview](https://www.youtube.com/watch?v=0Yn37gflFO0)
 
 ## Install
 
+From PyPI (recommended):
+
+```bash
+pip install spiderwire
+```
+
+From source (for development):
+
 ```bash
 git clone https://github.com/1am/spiderwire.git
 cd spiderwire
-make install                          # uv sync — Python 3.13 + pyserial
+pip install -e ".[dev]"        # or: uv sync --extra dev
 ```
+
+Requires Python 3.10+ and a USB-RS485 adapter (`pyserial` is the only
+runtime dependency).
 
 ## CLI quickstart
 
@@ -56,28 +71,29 @@ Full CLI: `gss-ctrl --help`. Commands: `scan`, `poll`, `read`, `write`,
 ## Library use
 
 ```python
-from spiderwire.transport import RS485Transport
-from spiderwire.bus import BusMaster
+from spiderwire import BusMaster, RS485Transport
 
-with RS485Transport("/dev/ttyUSB0", baud=115200) as tx:
+with RS485Transport("/dev/ttyUSB0", baudrate=115200) as tx:
     bus = BusMaster(tx)
-    for snapshot in bus.tick_forever(interval=1.0, heartbeat=3.5):
-        print(snapshot)
+    bus.poll_loop(interval=1.0, callback=print)
 ```
 
-See `bus.py` for the tiered scheduler, `registers.py` for the per-device
-register map, and `transport.py` for the RS-485 framer.
+See `src/spiderwire/bus.py` for the tiered scheduler,
+`src/spiderwire/registers.py` for the per-device register map, and
+`src/spiderwire/transport.py` for the RS-485 framer.
 
 ## Layout
 
 ```
 spiderwire/
-├── spiderwire/                  Python package (lib)
-│   ├── bus.py                   tiered master + heartbeat scheduler
-│   ├── protocol.py              Modbus RTU framing + CRC
-│   ├── registers.py             per-device register map + decoders
-│   └── transport.py             RS-485 framer over pyserial
-├── gss_ctrl_pc/                 gss-ctrl CLI (stand-in for the OEM master)
+├── src/
+│   ├── spiderwire/              Python package (lib)
+│   │   ├── bus.py               tiered master + heartbeat scheduler
+│   │   ├── protocol.py          Modbus RTU framing + CRC
+│   │   ├── registers.py         per-device register map + decoders
+│   │   └── transport.py         RS-485 framer over pyserial
+│   └── gss_ctrl_pc/             gss-ctrl CLI (stand-in for the OEM master)
+├── tests/                       pytest suite (no hardware required)
 ├── docs/                        protocol + device map reference
 ├── pyproject.toml               builds the `spiderwire` wheel + `gss-ctrl` script
 └── Makefile                     dev shortcuts

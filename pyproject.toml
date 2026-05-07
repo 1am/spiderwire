@@ -3,31 +3,81 @@ name = "spiderwire"
 version = "0.1.0"
 description = "SpiderWire — SpiderFarmer GSS Modbus protocol library + gss-ctrl CLI"
 readme = "README.md"
-license = { text = "GPL-3.0-or-later" }
-requires-python = ">=3.13"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "1AM" }]
+keywords = [
+    "modbus",
+    "modbus-rtu",
+    "rs485",
+    "spiderfarmer",
+    "gss",
+    "home-assistant",
+    "grow",
+    "horticulture",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Home Automation",
+    "Topic :: System :: Hardware :: Hardware Drivers",
+    "Topic :: Terminals :: Serial",
+    "Typing :: Typed",
+]
 dependencies = ["pyserial>=3.5"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "ruff>=0.5",
+    "build>=1.0",
+]
 
 [project.scripts]
 gss-ctrl = "gss_ctrl_pc.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/1am/spiderwire"
+Source = "https://github.com/1am/spiderwire"
 Issues = "https://github.com/1am/spiderwire/issues"
+Changelog = "https://github.com/1am/spiderwire/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-# Flat layout: the package files (__init__.py, bus.py, …) live at the
-# repo root so this directory mounts cleanly as a git submodule inside
-# the spiderfarmer-ha integration. force-include re-maps them under a
-# spiderwire/ prefix in the built wheel.
 [tool.hatch.build.targets.wheel]
-packages = ["gss_ctrl_pc"]
+packages = ["src/spiderwire", "src/gss_ctrl_pc"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"__init__.py" = "spiderwire/__init__.py"
-"bus.py" = "spiderwire/bus.py"
-"protocol.py" = "spiderwire/protocol.py"
-"registers.py" = "spiderwire/registers.py"
-"transport.py" = "spiderwire/transport.py"
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "docs/",
+    "tests/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]

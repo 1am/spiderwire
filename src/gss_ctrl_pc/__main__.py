@@ -32,7 +32,7 @@ from spiderwire.bus import (
     DEFAULT_SCAN_INTERVAL,
     BusMaster,
 )
-from spiderwire.protocol import TimeoutError as ModbusTimeout
+from spiderwire.protocol import ModbusTimeoutError
 from spiderwire.registers import (
     BlowerData,
     CO2SensorData,
@@ -206,7 +206,7 @@ def cmd_read(bus: BusMaster, args: argparse.Namespace) -> None:
             print()
         try:
             resp = bus.transport.read_holding_registers(addr, start_reg=0, qty=qty)
-        except ModbusTimeout:
+        except ModbusTimeoutError:
             print(f"Device {addr:#04x}: no response (timeout)")
             continue
         print(f"Device {addr:#04x}  ({qty} registers):")
@@ -283,14 +283,14 @@ def _wake_bus(bus: BusMaster, target_addr: int) -> None:
 
 
 def _retry_on_timeout(action, label: str, attempts: int = 3) -> None:
-    """Run `action()`, retrying on `ModbusTimeout`. Re-raises the last
-    timeout if all attempts fail."""
-    last: ModbusTimeout | None = None
+    """Run `action()`, retrying on `ModbusTimeoutError`. Re-raises the
+    last timeout if all attempts fail."""
+    last: ModbusTimeoutError | None = None
     for attempt in range(1, attempts + 1):
         try:
             action()
             return
-        except ModbusTimeout as e:
+        except ModbusTimeoutError as e:
             last = e
             log.warning("%s timed out (attempt %d/%d)", label, attempt, attempts)
             time.sleep(_WAKE_GAP_S)

@@ -18,7 +18,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-from .protocol import CRCError, TimeoutError as ModbusTimeout
+from .protocol import CRCError, ModbusTimeoutError
 from .registers import (
     ACTUATOR_ADDRS,
     ALL_ADDRS,
@@ -28,12 +28,7 @@ from .registers import (
     DEFAULT_QTY,
     FAST_ADDRS,
     SCAN_ADDRS,
-    BlowerData,
-    CO2SensorData,
     DeviceData,
-    DeviceHeader,
-    FanControllerData,
-    SensorHubData,
     parse_device_data,
 )
 from .transport import RS485Transport
@@ -140,7 +135,7 @@ class BusMaster:
             stats["ok"] += 1
             log.info("Dev 0x%02X responded (%d regs)", addr, qty)
             return data
-        except ModbusTimeout:
+        except ModbusTimeoutError:
             stats["timeout"] += 1
             self._fail_count[addr] = self._fail_count.get(addr, 0) + 1
             if addr in self.devices and self._fail_count[addr] > self.offline_after_failures:

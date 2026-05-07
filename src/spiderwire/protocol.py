@@ -24,7 +24,7 @@ class CRCError(ModbusError):
     pass
 
 
-class TimeoutError(ModbusError):
+class ModbusTimeoutError(ModbusError):
     pass
 
 
