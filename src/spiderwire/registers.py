@@ -40,32 +40,13 @@ SCAN_ADDRS: list[int] = [
     0x0B, 0x0D, 0x0E, 0x08, 0x0F, 0x13,
 ]
 
-# Expected register count per device address
-DEVICE_REG_QTY: dict[int, int] = {
-    0x03: 13,   # CO2 sensor
-    0x04: 24,   # Fan controller
-    0x06: 16,   # Light driver
-    0x0A: 28,   # Sensor hub
-}
-
-# Default register quantity when we don't know the device type
+# Per-address register count the OEM hub reads on every poll, encoding
+# the OEM's expected device class at each slot.
 DEFAULT_QTY: dict[int, int] = {
     0x01: 16, 0x02: 22, 0x03: 13, 0x04: 24, 0x05: 30,
     0x06: 16, 0x07: 30, 0x08: 21, 0x0A: 28, 0x0B: 30,
     0x0C: 21, 0x0D: 22, 0x0E: 21, 0x0F: 16, 0x10: 28,
     0x13: 23,
-}
-
-# Default qty lookup by expected type
-TYPE_REG_QTY: dict[int, int] = {
-    13: 13,   # CO2 sensor
-    16: 16,   # Light driver
-    21: 21,   # Unknown (soil sensor?)
-    22: 22,   # Unknown
-    23: 23,   # Unknown
-    24: 24,   # Fan/actuator
-    28: 28,   # Sensor hub
-    30: 30,   # Unknown (environmental sensor?)
 }
 
 

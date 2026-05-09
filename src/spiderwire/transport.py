@@ -23,6 +23,7 @@ from collections.abc import Callable
 import serial
 
 from .protocol import (
+    FunctionCode,
     ModbusError,
     ModbusTimeoutError,
     ReadResponse,
@@ -33,6 +34,8 @@ from .protocol import (
     build_write_single,
     parse_response,
 )
+
+EXCEPTION_FLAG = FunctionCode.EXCEPTION_FLAG
 
 log = logging.getLogger(__name__)
 
@@ -155,7 +158,7 @@ class RS485Transport:
         req = build_read_holding(addr, start_reg, qty)
         with self._lock:
             raw = self._transact(
-                req, lambda h: 5 if (h[1] & 0x80) else 5 + qty * 2
+                req, lambda h: 5 if (h[1] & EXCEPTION_FLAG) else 5 + qty * 2
             )
         resp = parse_response(raw)
         if not isinstance(resp, ReadResponse):
@@ -168,7 +171,7 @@ class RS485Transport:
         reg: int,
         value: int,
         wait_for_response: bool = True,
-    ) -> WriteResponse:
+    ) -> WriteResponse | None:
         """FC 0x06: reply is the 8-byte echo of the request.
 
         Some GSS actuators (notably whatever's physically at `0x04` on
@@ -176,7 +179,8 @@ class RS485Transport:
         send the Modbus echo back, confirmed in
         `docs/capture-20260418-1152.sal`. Set `wait_for_response=False`
         for those targets so the caller doesn't stall on a 300 ms
-        timeout per write.
+        timeout per write — that path returns ``None`` since there's
+        nothing to echo back.
         """
         req = build_write_single(addr, reg, value)
         with self._lock:
@@ -197,8 +201,8 @@ class RS485Transport:
                 # the slave sent) so it can't poison the next read.
                 if self._ser.in_waiting:
                     self._ser.reset_input_buffer()
-                return WriteResponse(addr=addr, reg=reg, value=value)
-            raw = self._transact(req, lambda h: 5 if (h[1] & 0x80) else 8)
+                return None
+            raw = self._transact(req, lambda h: 5 if (h[1] & EXCEPTION_FLAG) else 8)
         resp = parse_response(raw)
         if not isinstance(resp, WriteResponse):
             raise ModbusError(f"Expected WriteResponse, got {type(resp).__name__}")
@@ -221,7 +225,7 @@ class RS485Transport:
                 return WriteMultipleResponse(
                     addr=0, start_reg=start_reg, qty=len(values)
                 )
-            raw = self._transact(req, lambda h: 5 if (h[1] & 0x80) else 8)
+            raw = self._transact(req, lambda h: 5 if (h[1] & EXCEPTION_FLAG) else 8)
         resp = parse_response(raw)
         if not isinstance(resp, WriteMultipleResponse):
             raise ModbusError(

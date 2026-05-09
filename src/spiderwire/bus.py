@@ -18,7 +18,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-from .protocol import CRCError, ModbusTimeoutError
+from .protocol import CRCError, ModbusError, ModbusTimeoutError
 from .registers import (
     ACTUATOR_ADDRS,
     ALL_ADDRS,
@@ -124,7 +124,7 @@ class BusMaster:
     def poll_device(self, addr: int) -> DeviceData | None:
         qty = DEFAULT_QTY.get(addr, 16)
         stats = self.poll_stats.setdefault(
-            addr, {"ok": 0, "timeout": 0, "crc": 0, "other": 0}
+            addr, {"ok": 0, "timeout": 0, "crc": 0, "framing": 0, "other": 0}
         )
         try:
             resp = self.transport.read_holding_registers(addr, start_reg=0, qty=qty)
@@ -149,6 +149,14 @@ class BusMaster:
             # a missing slave. Keep loud so it shows up in stats.
             stats["crc"] += 1
             log.warning("Dev 0x%02X CRC fail: %s", addr, e)
+            return None
+        except ModbusError as e:
+            # Frame parsed cleanly (CRC valid) but isn't the response we
+            # expected — typically because another master (the OEM GSS hub)
+            # is also driving the bus and we latched onto its traffic.
+            # Expected on a 2-master bus; log gracefully without a trace.
+            stats["framing"] += 1
+            log.warning("Dev 0x%02X framing: %s", addr, e)
             return None
         except Exception:
             stats["other"] += 1

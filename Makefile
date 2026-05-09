@@ -65,19 +65,19 @@ publish:
 	uv run twine upload dist/*
 
 scan:
-	$(PYTHON) -m gss_ctrl_pc $(PORT) scan -v
+	$(PYTHON) -m gss_ctrl_pc -v $(PORT) scan
 
 poll:
-	$(PYTHON) -m gss_ctrl_pc $(PORT) poll -v --interval $(INTERVAL) --heartbeat $(HEARTBEAT)
+	$(PYTHON) -m gss_ctrl_pc -v $(PORT) poll --interval $(INTERVAL) --heartbeat $(HEARTBEAT)
 
 read:
-	$(PYTHON) -m gss_ctrl_pc $(PORT) read $(ADDR) $(QTY) -v
+	$(PYTHON) -m gss_ctrl_pc -v $(PORT) read $(ADDR) $(QTY)
 
 fan:
-	$(PYTHON) -m gss_ctrl_pc $(PORT) fan $(ADDR) $(SPEED) -v
+	$(PYTHON) -m gss_ctrl_pc -v $(PORT) fan $(ADDR) $(SPEED)
 
 light:
-	$(PYTHON) -m gss_ctrl_pc $(PORT) light $(PCT) -v
+	$(PYTHON) -m gss_ctrl_pc -v $(PORT) light $(PCT)
 
 blower:
-	$(PYTHON) -m gss_ctrl_pc $(PORT) blower $(PCT) -v
+	$(PYTHON) -m gss_ctrl_pc -v $(PORT) blower $(PCT)

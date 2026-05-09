@@ -8,13 +8,13 @@
 Open Modbus RTU library and `gss-ctrl` CLI for the **SpiderFarmer GSS**
 peripheral bus (inline fans, CO₂ sensor, sensor hub, light driver). The
 OEM GSS hub is a Modbus RTU master over a proprietary RJ12 wire layout;
-SpiderWire replaces that hub so you can drive the bus from any host —
+SpiderWire replaces that hub so you can drive the bus from any host -
 locally, no cloud account.
 
 > **Unofficial and experimental.** This is an independent project with no
 > affiliation, endorsement, or relationship with SpiderFarmer. It works
 > on my hardware, but the GSS ecosystem ships in many hardware and
-> firmware revisions — yours may behave differently or not work at all.
+> firmware revisions - yours may behave differently or not work at all.
 > Expect rough edges and verify behavior on your own bus before relying
 > on it.
 
@@ -25,10 +25,22 @@ Two surfaces, one library:
 | `spiderwire` Python package | Transport, register map, tiered bus master | `bus.py`, `protocol.py`, `registers.py`, `transport.py`      |
 | `gss-ctrl` CLI              | Test / ops / manual control over USB-RS485 | `gss-ctrl scan / poll / read / write / fan / blower / light` |
 
-A companion Home Assistant integration is planned — it will depend on
-the published `spiderwire` wheel and expose the bus as HA entities.
+A companion Home Assistant integration is under [spiderfarmer-ha](https://github.com/1am/spiderfarmer-ha).
 
-- [PCB preview](https://www.youtube.com/watch?v=0Yn37gflFO0)
+## Hardware
+
+See [./docs/hw-notes.md](./docs/hw-notes.md) for more details on how to connect to the bus.
+
+## Usage
+
+You can use it independently as a controller and a reader from the bus
+
+[![asciicast](https://asciinema.org/a/1030214.svg)](https://asciinema.org/a/1030214)
+
+It is also possible to just sniff the bus with GSS connected to see what is happening but as expecteed there will be quite a few CRC error with
+2 devices polling on the same bus.
+
+[![asciicast](https://asciinema.org/a/pjMOnAvHK90CbKit.svg)](https://asciinema.org/a/pjMOnAvHK90CbKit)
 
 ## Install
 
@@ -43,7 +55,10 @@ From source (for development):
 ```bash
 git clone https://github.com/1am/spiderwire.git
 cd spiderwire
-pip install -e ".[dev]"        # or: uv sync --extra dev
+uv sync                        # installs runtime + dev tools (pytest, ruff, build, twine)
+# or, with pip:
+pip install -e .
+pip install pytest ruff build twine
 ```
 
 Requires Python 3.10+ and a USB-RS485 adapter (`pyserial` is the only
@@ -101,18 +116,18 @@ spiderwire/
 
 ## Docs
 
-- [`docs/device-map.md`](docs/device-map.md) — per-device register map
+- [`docs/device-map.md`](docs/device-map.md) - per-device register map
   for every address observed on the bus.
-- [`docs/protocol-analysis.md`](docs/protocol-analysis.md) — protocol
+- [`docs/protocol-analysis.md`](docs/protocol-analysis.md) - protocol
   reference: physical layer, function codes, tiered polling, heartbeat.
-- [`docs/hw-notes.md`](docs/hw-notes.md) — OEM hub board notes and RJ12
+- [`docs/hw-notes.md`](docs/hw-notes.md) - OEM hub board notes and RJ12
   pinout.
 
 ## License
 
 Copyright (c) 2026 [1AM](https://1am.pl)
 
-Released under the [MIT License](LICENSE) — free to use, modify, and
+Released under the [MIT License](LICENSE) - free to use, modify, and
 distribute, including in commercial and closed-source products. The
 only requirement is that the copyright notice and license text are
 preserved in copies or substantial portions of the software.
@@ -131,8 +146,8 @@ verifying the correctness of your wiring, your device configuration, and
 the commands you send.
 
 In no event shall the author or contributors be liable for any direct,
-indirect, incidental, special, exemplary, or consequential damages —
+indirect, incidental, special, exemplary, or consequential damages -
 including but not limited to damage to equipment, crops, property, or
-persons — arising from the use of, or inability to use, this software.
+persons - arising from the use of, or inability to use, this software.
 
 Use at your own risk.

@@ -86,10 +86,12 @@ def build_write_multiple(addr: int, start_reg: int, values: list[int]) -> bytes:
     """FC 0x10 — Write Multiple Registers request."""
     qty = len(values)
     byte_count = qty * 2
-    frame = struct.pack(">BBHHB", addr, FunctionCode.WRITE_MULTIPLE_REGISTERS,
-                        start_reg, qty, byte_count)
-    for v in values:
-        frame += struct.pack(">H", v)
+    frame = struct.pack(
+        f">BBHHB{qty}H",
+        addr, FunctionCode.WRITE_MULTIPLE_REGISTERS,
+        start_reg, qty, byte_count,
+        *values,
+    )
     return append_crc(frame)
 
 
@@ -127,9 +129,13 @@ def parse_response(raw: bytes) -> ReadResponse | WriteResponse | WriteMultipleRe
 
     if fc == FunctionCode.READ_HOLDING_REGISTERS:
         byte_count = payload[2]
-        regs: list[int] = []
-        for i in range(byte_count // 2):
-            regs.append(struct.unpack(">H", payload[3 + i * 2: 5 + i * 2])[0])
+        if len(payload) < 3 + byte_count:
+            raise ModbusError(
+                f"FC03 payload too short: byte_count={byte_count} but only "
+                f"{len(payload) - 3} data bytes present"
+            )
+        n = byte_count // 2
+        regs = list(struct.unpack(f">{n}H", payload[3:3 + byte_count]))
         return ReadResponse(addr=addr, registers=regs)
 
     if fc == FunctionCode.WRITE_SINGLE_REGISTER:

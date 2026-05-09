@@ -1,9 +1,9 @@
 # SpiderFarmer GSS Modbus Protocol Analysis
 
-Reverse-engineered protocol reference for the SpiderFarmer GGS bus.
+Reverse-engineered protocol reference for the SpiderFarmer GSS bus.
 Captured over several hours of Saleae logic traces on a running rig;
 the live register layout ships in
-[`spiderwire/registers.py`](../registers.py)
+[`spiderwire/registers.py`](../src/spiderwire/registers.py)
 and [`docs/device-map.md`](./device-map.md).
 
 ## Physical Layer
@@ -42,7 +42,7 @@ Standard **Modbus RTU**. Only three function codes observed:
 One bus master (the GSS controller MCU, no Modbus address) polls
 peripherals on a shared RS-485 bus. Discovered devices and the
 OEM-expected register count per address slot are captured in
-[`registers.DEFAULT_QTY`](../registers.py)
+[`registers.DEFAULT_QTY`](../src/spiderwire/registers.py)
 and summarised in [`device-map.md`](./device-map.md).
 
 ## Register Map
@@ -66,7 +66,7 @@ See [`device-map.md`](./device-map.md) for the per-device tables
 
 The OEM hub does **not** poll every slot uniformly. Four independent
 schedules interleave, all reimplemented in
-[`BusMaster.tick()`](../bus.py):
+[`BusMaster.tick()`](../src/spiderwire/bus.py):
 
 | Tier | Addresses / Action | Period |
 |------|---------------------|--------|
