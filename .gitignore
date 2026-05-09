@@ -27,6 +27,10 @@ htmlcov/
 uv.lock
 uv.lock.local
 
+# Local secrets / env
+.env
+.env.local
+
 # IDE / OS
 .idea/
 .vscode/

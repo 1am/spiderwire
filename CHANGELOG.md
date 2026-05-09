@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-05-07
+## [0.1.0a1] - 2026-05-08
 
 ### Added
-- Initial public release.
+
+- First pre-release on PyPI / TestPyPI for the publishing trial run.
+  Pre-release versions are skipped by default `pip install spiderwire`;
+  use `pip install --pre spiderwire` to opt in.
 - `spiderwire` library: Modbus RTU protocol (`protocol`), RS-485 transport
   (`transport`), per-device register map and decoders (`registers`), and
   tiered bus master with setpoint heartbeat (`bus`).
@@ -20,5 +23,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reference docs: `docs/protocol-analysis.md`, `docs/device-map.md`,
   `docs/hw-notes.md`.
 
-[Unreleased]: https://github.com/1am/spiderwire/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/1am/spiderwire/releases/tag/v0.1.0
+[Unreleased]: https://github.com/1am/spiderwire/compare/v0.1.0a1...HEAD
+[0.1.0a1]: https://github.com/1am/spiderwire/releases/tag/v0.1.0a1

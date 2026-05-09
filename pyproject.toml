@@ -1,9 +1,9 @@
 [project]
 name = "spiderwire"
-version = "0.1.0"
+version = "0.1.0a1"
 description = "SpiderWire — SpiderFarmer GSS Modbus protocol library + gss-ctrl CLI"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "1AM" }]
@@ -41,6 +41,7 @@ dev = [
     "pytest>=7",
     "ruff>=0.5",
     "build>=1.0",
+    "twine>=5.0",
 ]
 
 [project.scripts]

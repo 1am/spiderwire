@@ -2,7 +2,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/spiderwire.svg)](https://pypi.org/project/spiderwire/)
 [![Python](https://img.shields.io/pypi/pyversions/spiderwire.svg)](https://pypi.org/project/spiderwire/)
-[![License: GPL v3+](https://img.shields.io/badge/license-GPLv3%2B-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/1am/spiderwire/actions/workflows/ci.yml/badge.svg)](https://github.com/1am/spiderwire/actions/workflows/ci.yml)
 
 Open Modbus RTU library and `gss-ctrl` CLI for the **SpiderFarmer GSS**
@@ -20,10 +20,10 @@ locally, no cloud account.
 
 Two surfaces, one library:
 
-| Surface | Role | What ships with it |
-|---|---|---|
-| `spiderwire` Python package | Transport, register map, tiered bus master | `bus.py`, `protocol.py`, `registers.py`, `transport.py` |
-| `gss-ctrl` CLI | Test / ops / manual control over USB-RS485 | `gss-ctrl scan / poll / read / write / fan / blower / light` |
+| Surface                     | Role                                       | What ships with it                                           |
+| --------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| `spiderwire` Python package | Transport, register map, tiered bus master | `bus.py`, `protocol.py`, `registers.py`, `transport.py`      |
+| `gss-ctrl` CLI              | Test / ops / manual control over USB-RS485 | `gss-ctrl scan / poll / read / write / fan / blower / light` |
 
 A companion Home Assistant integration is planned — it will depend on
 the published `spiderwire` wheel and expose the bus as HA entities.
@@ -110,20 +110,12 @@ spiderwire/
 
 ## License
 
-Copyright (C) 2026 1AM
+Copyright (c) 2026 [1AM](https://1am.pl)
 
-[GNU General Public License v3.0 or later](LICENSE) — free for any
-use, including commercial, with one strong condition: any product or
-distribution that includes this code (modified or unmodified) must
-itself be released under GPLv3, with full source code available to its
-users.
-
-That means a vendor — including SpiderFarmer or any successor — cannot
-ship this code inside a closed-source product. They have two options:
-
-1. Open-source their integration / firmware under GPLv3, with
-   attribution preserved, **or**
-2. Obtain a separate commercial license from me.
+Released under the [MIT License](LICENSE) — free to use, modify, and
+distribute, including in commercial and closed-source products. The
+only requirement is that the copyright notice and license text are
+preserved in copies or substantial portions of the software.
 
 ## Disclaimer
 
