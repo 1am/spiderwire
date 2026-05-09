@@ -36,14 +36,6 @@ classifiers = [
 ]
 dependencies = ["pyserial>=3.5"]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=7",
-    "ruff>=0.5",
-    "build>=1.0",
-    "twine>=5.0",
-]
-
 [project.scripts]
 gss-ctrl = "gss_ctrl_pc.__main__:main"
 
@@ -82,3 +74,11 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "ruff>=0.5",
+    "build>=1.0",
+    "twine>=5.0",
+]

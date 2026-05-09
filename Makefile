@@ -43,7 +43,7 @@ help:
 	@echo "  make blower  PORT=... PCT=40"
 
 install:
-	uv sync --extra dev
+	uv sync
 
 test:
 	uv run pytest -q
