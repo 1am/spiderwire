@@ -27,6 +27,7 @@ from .registers import (
     DeviceHeader,
     DeviceType,
     FanControllerData,
+    HumidifierData,
     SensorHubData,
     parse_device_data,
 )
@@ -51,6 +52,7 @@ __all__ = [
     "DeviceType",
     "ExceptionResponse",
     "FanControllerData",
+    "HumidifierData",
     "ModbusError",
     "ModbusTimeoutError",
     "RS485Transport",

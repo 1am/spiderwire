@@ -12,6 +12,7 @@ from spiderwire.registers import (
     DeviceHeader,
     DeviceType,
     FanControllerData,
+    HumidifierData,
     SensorHubData,
     _as_signed,
     parse_device_data,
@@ -110,10 +111,47 @@ class TestSensorHubData:
         assert d.vpd_kpa == pytest.approx(expected, rel=1e-6)
 
 
+def _humidifier_regs(addr: int = 0x0E) -> list[int]:
+    """21-reg humidifier frame: header self-identifies as type 0x05."""
+    regs = _header(addr) + [0] * 11
+    regs[6] = (DeviceType.HUMIDIFIER << 8) | 0x02
+    return regs
+
+
+class TestHumidifier:
+    def test_idle(self):
+        d = HumidifierData.from_registers(_humidifier_regs())
+        assert d.running is False
+        assert d.level == 0
+
+    def test_running_at_level(self):
+        regs = _humidifier_regs()
+        regs[12] = 1
+        regs[14] = 3
+        d = HumidifierData.from_registers(regs)
+        assert d.running is True
+        assert d.level == 3
+
+
 class TestParseDeviceDataDispatch:
     def test_sensor_hub_28_regs(self):
         regs = _header(0x0A) + [0] * 18
         assert isinstance(parse_device_data(regs), SensorHubData)
+
+    def test_humidifier_by_type_major(self):
+        regs = _humidifier_regs()
+        regs[12] = 1
+        regs[14] = 2
+        d = parse_device_data(regs)
+        assert isinstance(d, HumidifierData)
+        assert d.running is True
+        assert d.level == 2
+
+    def test_21_regs_without_humidifier_type_stays_blower(self):
+        # Count-based fallback is unchanged for devices that don't
+        # self-identify as a humidifier.
+        regs = _header(0x08) + [0] * 11
+        assert isinstance(parse_device_data(regs), BlowerData)
 
     def test_fan_controller_24_regs(self):
         regs = _header(0x04) + [0] * 14

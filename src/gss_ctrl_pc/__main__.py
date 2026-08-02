@@ -37,6 +37,7 @@ from spiderwire.registers import (
     BlowerData,
     CO2SensorData,
     FanControllerData,
+    HumidifierData,
     SensorHubData,
 )
 from spiderwire.transport import RS485Transport
@@ -121,6 +122,11 @@ def _format_device(addr: int, data, bus: BusMaster | None = None) -> str:
     elif isinstance(data, BlowerData):
         lines.append(
             f"         setpoint={data.percent}%  "
+            f"{'RUNNING' if data.running else 'idle'}"
+        )
+    elif isinstance(data, HumidifierData):
+        lines.append(
+            f"         level={data.level}/4  "
             f"{'RUNNING' if data.running else 'idle'}"
         )
 

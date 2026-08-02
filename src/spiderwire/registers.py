@@ -16,6 +16,7 @@ class DeviceType(IntEnum):
     LIGHT = 0x02
     FAN = 0x03
     SENSOR_HUB = 0x04
+    HUMIDIFIER = 0x05
 
 
 # Addresses the OEM master polls (from protocol analysis)
@@ -257,15 +258,74 @@ class BlowerData:
         )
 
 # ---------------------------------------------------------------------------
+# Humidifier (addr 0x0E, 21 regs)
+# ---------------------------------------------------------------------------
+#
+# SpiderFarmer 5L Smart Cool Mist Humidifier (2025). Self-identifies with
+# `type_major = 0x05` (fw "90.37" on the verified rig). Control confirmed
+# end-to-end: FC06 writes issued from a replacement master, misting
+# visually confirmed, state read back.
+#
+#   reg 12 = run (0 = off, 1 = on)
+#   reg 14 = mist level setpoint, 0-4 (OEM panel exposes levels 1-4)
+#
+# Steady-state OEM captures suggest regs 13/15 mirror *actual* state
+# (13 = running, 15 = active level) behind the commanded pair with some
+# lag; unconfirmed - treat regs 12/14 as the source of truth.
+#
+# Standalone quirk: with no master heartbeating, the humidifier takes over
+# as bus master itself (polling 0x02 for its companion temp/RH sensor pod)
+# and ignores slave requests. A single FC10 setpoint broadcast flips it
+# back to slave mode. It also latches commands indefinitely - there is no
+# comms watchdog, so a dead master leaves the mist running.
+
+HUMIDIFIER_RUN_REG = 12
+HUMIDIFIER_LEVEL_REG = 14
+HUMIDIFIER_MAX_LEVEL = 4
+
+
+@dataclass
+class HumidifierData:
+    header: DeviceHeader
+    data_regs: list[int]  # regs 10-20
+
+    @property
+    def running(self) -> bool:
+        """Reg 12 - commanded run state."""
+        return self.data_regs[HUMIDIFIER_RUN_REG - 10] != 0
+
+    @property
+    def level(self) -> int:
+        """Reg 14 - commanded mist level (0-4)."""
+        return self.data_regs[HUMIDIFIER_LEVEL_REG - 10]
+
+    @classmethod
+    def from_registers(cls, regs: list[int]) -> HumidifierData:
+        return cls(
+            header=DeviceHeader.from_registers(regs),
+            data_regs=regs[10:21],
+        )
+
+# ---------------------------------------------------------------------------
 # Union type and auto-detect
 # ---------------------------------------------------------------------------
 
-DeviceData = SensorHubData | CO2SensorData | FanControllerData | BlowerData | DeviceHeader
+DeviceData = (
+    SensorHubData | CO2SensorData | FanControllerData | BlowerData
+    | HumidifierData | DeviceHeader
+)
 
 
 def parse_device_data(regs: list[int]) -> DeviceData:
     """Auto-detect device type from register count and header, return typed data."""
     n = len(regs)
+    if n >= 16:
+        # Self-reported type beats the register-count fallback for types
+        # that reliably identify themselves (the humidifier's 21-reg frame
+        # would otherwise fall through to BlowerData).
+        header = DeviceHeader.from_registers(regs)
+        if header.type_major == DeviceType.HUMIDIFIER:
+            return HumidifierData.from_registers(regs)
     if n >= 28:
         return SensorHubData.from_registers(regs)
     if n >= 24:

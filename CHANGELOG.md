@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Humidifier support: `HumidifierData` and `DeviceType.HUMIDIFIER` (0x05)
+  for the SpiderFarmer 5L Smart Cool Mist Humidifier (2025), a 21-register
+  device at scan slot 0x0E. `reg 12` = run, `reg 14` = mist level 0-4,
+  verified end-to-end on a live rig (commanded from a replacement master,
+  misting visually confirmed, state read back). `parse_device_data` now
+  prefers the self-reported type over the register-count fallback, and
+  `gss-ctrl` prints humidifier status.
+
 ## [0.1.1] - 2026-05-10
 
 ### Fixed
