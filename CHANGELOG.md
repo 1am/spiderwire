@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Broadcast registers 1011-1026 documented as a bitmap of occupied slave IDs.
+- Added the OEM device and register table for all known peripherals.
+- Added hub hardware details, GPIO map and UART readout notes.
+
 ## [0.1.1] - 2026-05-10
 
 ### Fixed

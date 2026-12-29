@@ -91,15 +91,31 @@ Tier D fires between fast pairs, never mid-request; Tier C is a single
 ## Broadcast Heartbeat (Tier D)
 
 FC `0x10` to addr `0x00`, writing 26 registers starting at reg 1001.
-Observed payload is constant across captures:
+The OEM firmware calls this frame "scan slave". The payload tells the
+peripherals which slave IDs are already taken:
 
 | Register | Value | Interpretation |
 |----------|-------|---------------|
-| 1001-1008 | 0 | Reserved |
-| 1009 | 7 | Mode/state flag |
-| 1010 | 0 | Reserved |
-| 1011 | 1088-1112 | Setpoint (CO₂? still unresolved) |
-| 1012-1026 | 0 | Reserved |
+| 1001-1008 | 0 | Unused in this frame |
+| 1009 | 7 | Always 7 (meaning unresolved) |
+| 1010 | 0 | Unused in this frame |
+| 1011-1026 | bitmap | Occupied slave IDs, one bit per ID |
+
+Slave ID `n` is bit `n % 16` of register `1011 + n / 16`. The captured
+values fit this:
+
+- `1112` = `0x0458` = bits 3, 4, 6, 10 - CO₂ sensor, dimmer, blower and hub
+- `1088` = `0x0440` = bits 6, 10 - only blower and hub seen so far
+
+`BusMaster` currently sends a fixed `1112`, which only describes a bus
+with exactly those four devices.
+
+The OEM master can also assign a new slave ID with FC `0x10` to register
+1002 (11 registers). This matters when two devices of the same type share
+a bus.
+
+*Source: static analysis of OEM firmware GGS-CB 3.14, not yet tested on
+real peripherals.*
 
 Peripherals drop into a master-missing fail-safe if the heartbeat
 stops, so the broadcast has to keep running even when nothing changes
@@ -139,3 +155,8 @@ Reg 16 is an enable latch that must be `1` for reg 10 writes to take
 effect. The OEM leaves it set between sessions; `gss-ctrl light` and
 the HA integration re-arm it at startup (blind — the dimmer never
 echoes).
+
+> **Open question:** OEM firmware 3.14 uses reg 16 on `0x04` as the
+> "natural wind" switch of a fan connected to the adapter, see
+> `device-map.md` §"OEM device and register table". Whether it also gates
+> the light needs a check on a rig with a fan attached.
