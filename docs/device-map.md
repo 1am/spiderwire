@@ -209,4 +209,54 @@ every `heartbeat_interval` seconds (default 3.5 s, matching the OEM
 hub). Peripherals enter a master-missing fail-safe if the heartbeat
 stops. See `protocol-analysis.md` §"Broadcast Writes" for the
 per-register layout; default non-zero values are `reg[1009]=7` and
-`reg[1011]=1112` (both observed constant in every capture).
+`reg[1011]=1112`. The latter is a bitmap of occupied slave IDs (here 3, 4,
+6 and 10), not a constant.
+
+## OEM device and register table
+
+Taken from OEM firmware GGS-CB 3.14 by static analysis. The register counts
+match `DEFAULT_QTY`, and the registers for `0x03`, `0x06` and `0x0A` match
+the captures above. The humidifier registers match the live test in #3.
+Everything else is **not yet tested on real peripherals**.
+
+The type code in reg 1 is `0xAA00` + default address. Reg 2-5 hold the
+device ID, reg 6 the hardware version and reg 7 the firmware version. Payload
+starts at reg 10.
+
+### Read registers
+
+| Addr | Model | Registers |
+| ---- | ----- | --------- |
+| 0x01 | GGS-STHE soil probe | 10 substrate type, 11 temperature, 12 moisture, 13 EC |
+| 0x02 | GGS-SH temp / humidity | 10 temperature, 11 humidity, 12 light sensor (mV), 15 day/night |
+| 0x03 | GGS-CO2 | 10 CO₂ (ppm) |
+| 0x0A | GGS-SENSOR4 | 10 temperature, 11 humidity, 13 PPFD |
+| 0x10 | GGS-SENSOR5 | 10 temperature, 11 humidity, 12 CO₂, 13 PPFD, 17 work mode |
+| 0x06 | GGS-AE inline fan | 10 model, 11 control mode, 12 running, 13 voltage (mV), 14 duty (%) |
+| 0x0D | GGS-CDH dehumidifier | 10 error code, 12 on, 13 mode, 14 level |
+| 0x0E | GGS-HUMIDIFIER | 10 error code, 12 on, 13 mode, 14 level |
+
+Scaling is confirmed for `0x0A` only (× 10 for temperature and humidity).
+
+### Write registers (FC 0x06)
+
+| Addr | Model | Register | Range |
+| ---- | ----- | -------- | ----- |
+| 0x04 | GGS-AP2 adapter, light | 10 level | 0-100 |
+| 0x04 | GGS-AP2 adapter, fan | 13 level | 0-10 |
+| 0x04 | GGS-AP2 adapter, fan | 14 oscillation | 0-10 |
+| 0x04 | GGS-AP2 adapter, fan | 15 oscillation angle | 0-1 |
+| 0x04 | GGS-AP2 adapter, fan | 16 natural wind | 0-1 |
+| 0x06 | GGS-AE inline fan | 14 level | 0-100 |
+| 0x07 | GGS-PS10 power strip | 11 + n, outlet n from 0 | 0-1 |
+| 0x08 | GGS-BF clip fan | 10 level, 11 oscillation | 0-10 |
+| 0x08 | GGS-BF clip fan | 12 oscillation angle, 13 natural wind | 0-1 |
+| 0x0B | GGS-HEATER | 12 on | 0-1 |
+| 0x0B | GGS-HEATER | 13 mode | 1-2 |
+| 0x0B | GGS-HEATER | 14 heat level, 15 fan level | 0-10 |
+| 0x0C | GGS-PS1 smart plug | 11 on | 0-1 |
+| 0x0D | GGS-CDH dehumidifier | 12 on, 13 mode, 14 level | 0-1, 1-2, 0-2 |
+| 0x0E | GGS-HUMIDIFIER | 12 on, 14 level | 0-1, 0-4 |
+| 0x0F | GGS-APLC2 dual light | 10 light 1, 13 light 2 | 0-100 |
+
+The firmware's command table has no entry for reg 18 on `0x0A`.
